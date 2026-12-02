@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preventivi da richiamare - modello gratuito</title>
+<style>
+  body { font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color:#1d2327; margin:0; background:#f6f7f5; }
+  main { max-width: 680px; margin: 0 auto; padding: 24px 18px 60px; }
+  h1 { font-size: 26px; line-height:1.25; margin: 8px 0 6px; }
+  h2 { font-size: 19px; margin: 34px 0 8px; }
+  p.sotto { color:#4b5563; margin-top:0; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  .box { background:#fff; border:1px solid #dde2dc; border-radius:10px; padding:14px 16px; margin:14px 0; }
+  .bottone { display:inline-block; background:#1f6f4a; color:#fff; text-decoration:none; padding:12px 18px; border-radius:8px; font-weight:600; }
+  .nota { font-size:15px; color:#4b5563; }
+  code { background:#eef1ec; padding:1px 5px; border-radius:4px; font-size:15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Preventivi da richiamare</h1>
+  <p class="sotto">Un foglio Google gratuito che ogni mattina alle 8 ti manda un'email con i preventivi da richiamare quel giorno.</p>
+
+  <div class="box">
+    <p style="margin-top:0">Serve solo un account Google (quello di Gmail). Niente da installare sul telefono, niente abbonamenti.</p>
+    <a class="bottone" href="https://docs.google.com/spreadsheets/d/1BNAydpvicfvjMtlrCVUf-5RsGAkD78WuMqb2x1ViJDM/copy">Prendi il modello</a>
+  </div>
+
+  <h2>Come si attiva (2 minuti, una volta sola)</h2>
+  <ol>
+    <li>Premi <b>Prendi il modello</b> e poi <b>Crea una copia</b>. Il foglio diventa tuo, nel tuo Google Drive.</li>
+    <li>Nel foglio, in alto, apri il menu <b>Preventivi</b> e scegli <b>Attiva l'email delle 8</b>. Se il menu non c'è, ricarica la pagina e aspetta qualche secondo.</li>
+    <li>Google chiede il permesso. Premi <b>Continua</b> e scegli il tuo account.</li>
+    <li>Compare la scritta <b>"Google non ha verificato questa app"</b>: premi <b>Avanzate</b> e poi <b>Vai a Preventivi da richiamare</b>, infine <b>Consenti</b>. Qui sotto spiego perché compare.</li>
+    <li>Se non compare il messaggio "Fatto", scegli di nuovo <b>Attiva l'email delle 8</b>. Nel foglio appare anche la scheda <b>Come si usa</b>.</li>
+  </ol>
+
+  <h2>Come si usa ogni giorno</h2>
+  <ol>
+    <li>Quando mandi un preventivo, scrivi una riga: cliente, telefono, cosa, importo, la data in <b>Inviato il</b> e lo Stato <b>Inviato</b>.</li>
+    <li>Ogni mattina alle 8 ti arriva un'email con i preventivi mandati da almeno 7 giorni senza risposta, con il link per scrivere al cliente su WhatsApp.</li>
+    <li>Dopo la telefonata: se il cliente accetta o rifiuta, cambia lo Stato in <b>Accettato</b> o <b>Perso</b>. Se ci deve ancora pensare, seleziona la riga e usa <b>Preventivi → Segna richiamato oggi</b>: te lo ricorda fra altri 7 giorni.</li>
+  </ol>
+  <p class="nota">Esempio di email: <i>"Buongiorno, oggi ci sono 3 preventivi da richiamare (in tutto 4.200 euro): Rossi, caldaia, 1.200 euro, inviato 9 giorni fa…"</i></p>
+
+  <h2>È sicuro?</h2>
+  <ul>
+    <li><b>I dati restano tuoi.</b> Il foglio e lo script stanno nel tuo account Google. Io, che ti ho dato il modello, non vedo né il foglio né i tuoi clienti.</li>
+    <li><b>Fa solo tre cose:</b> legge il foglio, ti manda l'email delle 8 e scrive la data del richiamo. Il codice è breve e si legge in <code>Estensioni → Apps Script</code>.</li>
+    <li><b>"App non verificata"</b> compare per ogni script personale di Google: la verifica serve alle app pubblicate per milioni di persone, non a un foglio che usi solo tu.</li>
+    <li><b>Si spegne quando vuoi:</b> <code>Estensioni → Apps Script → Attivatori</code> (l'icona della sveglia) ed elimini l'attivatore. Oppure cancelli il foglio. Il permesso si toglie anche da <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+  </ul>
+
+  <h2>Chi sono</h2>
+  <p>Sono Gabriele Marchesini, di Ossona (MI), studio Informatica all'Università di Milano-Bicocca. Faccio piccoli strumenti gratuiti con Google per artigiani e piccole imprese.</p>
+  <div class="box">
+    <p style="margin:0">Preferisci attivarlo insieme? Ci vogliono <b>10 minuti in videochiamata</b>, gratis. Se poi vuoi anche il modulo per le richieste dal sito, con la risposta automatica al cliente, <a href="https://gabrymark06-max.github.io/preventivi-demo/">qui c'è la demo</a>.<br>Scrivimi: <b>391 491 1249</b> · gabrymark06@gmail.com</p>
+  </div>
+</main>
+</body>
+</html>
