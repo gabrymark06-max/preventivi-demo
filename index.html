@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Richieste e preventivi - demo</title>
+<style>
+  :root { --ink:#1f2933; --muted:#62707d; --line:#d9e0e6; --accent:#0f766e; --bg:#f5f7f8; --warn:#b45309; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:20px 24px 8px; }
+  h1 { margin:0; font-size:22px; }
+  header p { margin:6px 0 0; color:var(--muted); max-width:760px; }
+  main { display:grid; grid-template-columns: 330px 1fr; gap:20px; padding:16px 24px 32px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card h2 { margin:0 0 10px; font-size:15px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  label { display:block; font-size:13px; margin:10px 0 4px; }
+  input, textarea, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  textarea { min-height:64px; resize:vertical; }
+  button { font:inherit; border:0; border-radius:6px; padding:9px 12px; cursor:pointer; background:var(--accent); color:#fff; }
+  button.sec { background:#e6efee; color:var(--accent); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  td a { color:var(--accent); word-break:break-all; }
+  .avvisi { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  .avviso { border-left:4px solid var(--accent); background:#f0f7f6; padding:8px 10px; border-radius:4px; font-size:13px; }
+  .avviso.warn { border-color:var(--warn); background:#fdf6ec; }
+  .vuoto { color:var(--muted); font-size:13px; }
+  .giorno { font-size:13px; color:var(--muted); margin-left:auto; align-self:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Meno tempo al telefono, preventivi richiamati da soli</h1>
+  <p>Demo dell'automazione gratuita per artigiani: ogni richiesta arriva in un foglio, il titolare viene avvisato subito,
+     i preventivi non chiusi vengono ricordati dopo 3 giorni e a lavoro finito parte la richiesta di recensione.
+     Funziona con Google Moduli, Fogli e Apps Script del cliente, senza abbonamenti.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Il cliente chiede un preventivo</h2>
+    <label for="nome">Nome</label><input id="nome" value="Marco Bianchi">
+    <label for="tel">Telefono</label><input id="tel" value="333 111 2233">
+    <label for="comune">Comune</label><input id="comune" value="Magenta">
+    <label for="cosa">Cosa serve</label><textarea id="cosa">Perdita sotto il lavandino della cucina, quando potete passare?</textarea>
+    <div class="row"><button id="invia">Invia richiesta</button></div>
+    <div class="avvisi" id="avvisi"><div class="vuoto">Qui compaiono gli avvisi che riceve il titolare sul telefono.</div></div>
+  </section>
+  <section class="card">
+    <h2>2. Il foglio del titolare</h2>
+    <table>
+      <thead><tr><th>Arrivata</th><th>Cliente</th><th>Richiesta</th><th>Stato</th><th>Preventivo</th><th>Recensione</th></tr></thead>
+      <tbody id="righe"><tr><td colspan="6" class="vuoto">Nessuna richiesta per ora.</td></tr></tbody>
+    </table>
+    <div class="row">
+      <button class="sec" id="avanti">Passano 3 giorni</button>
+      <span class="giorno" id="giorno"></span>
+    </div>
+  </section>
+</main>
+<script>
+  const STATI = ['Nuova', 'Contattato', 'Preventivo inviato', 'Accettato', 'Perso'];
+  // ?c=Nome in locale; #Nome-Attivita sul link pubblicato, che passa solo l'hash
+  const NOME_ATTIVITA = new URLSearchParams(location.search).get('c')
+    || decodeURIComponent(location.hash.slice(1)).replace(/-/g, ' ') || 'Idraulica Rossi';
+  let oggi = new Date();
+  const richieste = [];
+  const $ = (id) => document.getElementById(id);
+  const fmt = (d) => d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+  const giorni = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+  const tel = (t) => { const c = t.replace(/[^\d]/g, ''); return c.startsWith('39') && c.length >= 11 ? c : '39' + c; };
+
+  function avviso(testo, warn) {
+    const box = $('avvisi');
+    if (box.querySelector('.vuoto')) box.innerHTML = '';
+    const div = document.createElement('div');
+    div.className = 'avviso' + (warn ? ' warn' : '');
+    div.textContent = testo;
+    box.prepend(div);
+  }
+
+  function disegna() {
+    $('giorno').textContent = 'Oggi: ' + fmt(oggi);
+    const tb = $('righe');
+    if (!richieste.length) return;
+    tb.innerHTML = '';
+    richieste.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      const sel = '<select data-i="' + i + '">' + STATI.map(s => '<option' + (s === r.stato ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>';
+      const rec = r.stato === 'Accettato'
+        ? (r.link ? '<a href="' + r.link + '" target="_blank" rel="noopener">Apri WhatsApp</a>' : '<button class="sec" data-fine="' + i + '">Lavoro finito</button>')
+        : '';
+      tr.innerHTML = '<td>' + fmt(r.arrivo) + '</td><td>' + r.nome + '<br>' + r.tel + '</td><td>' + r.cosa + '</td><td>' + sel + '</td><td>' +
+        (r.dataPreventivo ? fmt(r.dataPreventivo) : '') + '</td><td>' + rec + '</td>';
+      tb.appendChild(tr);
+    });
+  }
+
+  $('invia').onclick = () => {
+    const r = { arrivo: new Date(oggi), nome: $('nome').value, tel: $('tel').value, cosa: $('cosa').value, stato: 'Nuova', dataPreventivo: null, promemoria: false, link: '' };
+    richieste.push(r);
+    avviso('Nuova richiesta da ' + r.nome + ' (' + r.tel + ', ' + $('comune').value + '): ' + r.cosa);
+    avviso('Al cliente: "Abbiamo ricevuto la sua richiesta, la ricontattiamo entro la giornata. ' + NOME_ATTIVITA + '"');
+    disegna();
+  };
+
+  $('righe').addEventListener('change', (e) => {
+    const i = e.target.dataset.i;
+    if (i === undefined) return;
+    const r = richieste[i];
+    r.stato = e.target.value;
+    if (r.stato === 'Preventivo inviato' && !r.dataPreventivo) r.dataPreventivo = new Date(oggi);
+    disegna();
+  });
+
+  $('righe').addEventListener('click', (e) => {
+    const i = e.target.dataset.fine;
+    if (i === undefined) return;
+    const r = richieste[i];
+    const testo = 'Buongiorno ' + r.nome + ', grazie per averci scelto. Se e\' rimasto soddisfatto, ci aiuterebbe molto una recensione su Google: <link> - ' + NOME_ATTIVITA;
+    r.link = 'https://wa.me/' + tel(r.tel) + '?text=' + encodeURIComponent(testo);
+    avviso('Lavoro finito per ' + r.nome + ': link per chiedere la recensione pronto, basta toccarlo.');
+    disegna();
+  });
+
+  $('avanti').onclick = () => {
+    oggi = new Date(oggi.getTime() + 3 * 864e5);
+    const daRichiamare = richieste.filter(r => r.stato === 'Preventivo inviato' && r.dataPreventivo && !r.promemoria && giorni(r.dataPreventivo, oggi) >= 3);
+    daRichiamare.forEach(r => r.promemoria = true);
+    if (daRichiamare.length) avviso('Preventivi da richiamare oggi: ' + daRichiamare.map(r => r.nome).join(', '), true);
+    else avviso('Controllo delle 8: nessun preventivo da richiamare.');
+    disegna();
+  };
+
+  disegna();
+</script>
+</body>
+</html>
